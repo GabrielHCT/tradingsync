@@ -1,0 +1,54 @@
+version: "3.9"
+
+services:
+  tradingsync-app:
+    build: .
+    container_name: tradingsync-app
+    command: python -m streamlit run app.py
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./exports:/app/exports
+      - ./backups:/app/backups
+    env_file:
+      - .env
+
+  tradingsync-api:
+    build: .
+    container_name: tradingsync-api
+    command: python -m uvicorn api:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    env_file:
+      - .env
+
+  tradingsync-scheduler:
+    build: .
+    container_name: tradingsync-scheduler
+    command: python scheduler.py
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./mt4_exports:/app/mt4_exports
+    env_file:
+      - .env
+
+  postgres:
+    image: postgres:16
+    container_name: tradingsync-postgres
+    environment:
+      POSTGRES_USER: tradingsync
+      POSTGRES_PASSWORD: tradingsync
+      POSTGRES_DB: tradingsync
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:

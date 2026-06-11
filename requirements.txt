@@ -1,0 +1,15 @@
+streamlit
+pandas
+plotly
+bcrypt
+MetaTrader5
+streamlit-cookies-manager
+streamlit-autorefresh
+requests
+openpyxl
+fastapi
+uvicorn
+psutil
+python-dotenv
+SQLAlchemy
+psycopg2-binary
